@@ -104,6 +104,15 @@ namespace Frida {
 			if (family != UNIX)
 				Tcp.enable_nodelay (socket);
 
+			uint8[] magic_bytes = { 0xde, 0xad, 0xbe, 0xef, 0xca, 0xfe, 0xba, 0xbe };
+			size_t bytes_written;
+			try {
+				yield socket_connection.output_stream.write_all_async (magic_bytes, Priority.DEFAULT, cancellable,
+					out bytes_written);
+			} catch (GLib.Error e) {
+				throw new Error.TRANSPORT ("Failed to send magic: %s", e.message);
+			}
+
 			if (keepalive_interval == -1)
 				keepalive_interval = (family == UNIX) ? 0 : 30;
 

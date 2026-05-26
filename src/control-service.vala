@@ -329,6 +329,24 @@ namespace Frida {
 			}
 
 			public async void handle_server_connection (IOStream raw_connection) throws GLib.Error {
+				var input = raw_connection.get_input_stream ();
+				var magic_buf = new uint8[8];
+				size_t bytes_read;
+				yield input.read_all_async (magic_buf, Priority.DEFAULT, io_cancellable, out bytes_read);
+				if (bytes_read != 8) {
+					yield raw_connection.close_async (Priority.DEFAULT, io_cancellable);
+					return;
+				}
+				uint8[] expected_magic = {
+					0xde, 0xad, 0xbe, 0xef, 0xca, 0xfe, 0xba, 0xbe
+				};
+				for (int i = 0; i < 8; i++) {
+					if (magic_buf[i] != expected_magic[i]) {
+						yield raw_connection.close_async (Priority.DEFAULT, io_cancellable);
+						return;
+					}
+				}
+
 				var connection = yield new DBusConnection (raw_connection, null, DELAY_MESSAGE_PROCESSING, null,
 					io_cancellable);
 				connection.on_closed.connect (on_connection_closed);

@@ -205,6 +205,12 @@ cdata.set('FRIDA_MINOR_VERSION', frida_minor_version)
 cdata.set('FRIDA_MICRO_VERSION', frida_micro_version)
 cdata.set('FRIDA_NANO_VERSION', frida_nano_version)
 
+cdata.set('FRIDA_STEALTH_PORT', get_option('stealth_port'))
+cdata.set_quoted('FRIDA_STEALTH_THREAD_MAIN', get_option('stealth_thread_main'))
+cdata.set_quoted('FRIDA_STEALTH_THREAD_GADGET', get_option('stealth_thread_gadget'))
+cdata.set_quoted('FRIDA_STEALTH_SERVER_DIR', get_option('stealth_server_dir'))
+cdata.set_quoted('FRIDA_STEALTH_MAGIC', get_option('stealth_magic'))
+
 escaped_prefix = get_option('prefix')
 if host_os_family == 'windows'
   escaped_prefix = escaped_prefix.replace('\\', '\\\\')
@@ -220,9 +226,9 @@ else
   shlib_suffix = '.so'
 endif
 
-helper_name = 'frida-helper' + exe_suffix
+helper_name = get_option('stealth_helper_name') + exe_suffix
 agent_name = 'frida-agent' + shlib_suffix
-gadget_name = 'frida-gadget' + shlib_suffix
+gadget_name = get_option('stealth_gadget_name') + shlib_suffix
 
 frida_libdir_name = f'frida-@api_version@'
 root_asset_dir = get_option('libdir') / frida_libdir_name
