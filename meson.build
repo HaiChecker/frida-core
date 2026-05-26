@@ -226,9 +226,12 @@ else
   shlib_suffix = '.so'
 endif
 
-helper_name = get_option('stealth_helper_name') + exe_suffix
+helper_name = 'frida-helper' + exe_suffix
 agent_name = 'frida-agent' + shlib_suffix
-gadget_name = get_option('stealth_gadget_name') + shlib_suffix
+gadget_name = 'frida-gadget' + shlib_suffix
+
+stealth_helper_name = get_option('stealth_helper_name') + exe_suffix
+stealth_gadget_name = get_option('stealth_gadget_name') + shlib_suffix
 
 frida_libdir_name = f'frida-@api_version@'
 root_asset_dir = get_option('libdir') / frida_libdir_name
@@ -266,7 +269,7 @@ if assets_mode == 'embedded'
   cdata.set('HAVE_EMBEDDED_ASSETS', 1)
   vala_flags += '--define=HAVE_EMBEDDED_ASSETS'
 else
-  cdata.set_quoted('FRIDA_HELPER_NAME', helper_name)
+  cdata.set_quoted('FRIDA_HELPER_NAME', stealth_helper_name)
   cdata.set_quoted('FRIDA_AGENT_NAME', agent_name)
 endif
 
